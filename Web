@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus SellHub</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/inter-ui/3.19.3/inter.min.css" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+/* Ton CSS existant */
+*{box-sizing:border-box}
+body{margin:0;font-family:'Inter',sans-serif;background:radial-gradient(circle at 20% 20%,#7b2ff7 0%,transparent 40%),radial-gradient(circle at 80% 80%,#ff00cc 0%,transparent 40%),#0a0a12;color:white;min-height:100vh;}
+header{padding:30px 60px;display:flex;justify-content:space-between;align-items:center;}
+.logo{font-size:22px;font-weight:700;background:linear-gradient(90deg,#ff00cc,#7b2ff7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+nav a{color:#aaa;text-decoration:none;margin-left:20px;font-size:14px;transition:.3s;}
+nav a:hover{color:white}
+.catalog{padding:40px 60px;}
+.title{font-size:34px;font-weight:700;}
+.subtitle{color:#aaa;margin-bottom:40px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:30px;}
+.card{backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:25px;transition:.3s;box-shadow:0 0 30px rgba(123,47,247,0.1);}
+.card:hover{transform:translateY(-8px);box-shadow:0 0 40px rgba(255,0,200,0.3);}
+.badge{font-size:11px;padding:5px 10px;background:linear-gradient(90deg,#ff00cc,#7b2ff7);border-radius:50px;display:inline-block;margin-bottom:15px;}
+.price{margin:20px 0;font-size:20px;font-weight:600;}
+button{width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(90deg,#ff00cc,#7b2ff7);color:white;cursor:pointer;font-weight:600;transition:.3s;}
+button:hover{opacity:.85;transform:scale(1.02);}
+.key-section{margin-top:80px;backdrop-filter:blur(25px);background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);padding:40px;border-radius:20px;text-align:center;display:none;}
+.key-box{margin-top:20px;padding:20px;border:2px dashed #7b2ff7;border-radius:12px;font-size:18px;letter-spacing:3px;font-weight:600;}
+</style>
+</head>
+<body>
+<header>
+    <div class="logo">NEXUS SELLHUB</div>
+    <nav>
+        <a href="#">Produits</a>
+        <a href="#">Affiliés</a>
+        <a href="#">Statut</a>
+        <a href="#">Compte</a>
+    </nav>
+</header>
+<div class="catalog">
+    <div class="title">Catalogue</div>
+    <div class="subtitle">Découvrez nos outils premium.</div>
+    <div class="grid">
+        <div class="card">
+            <div class="badge">ONE-TIME</div>
+            <h3>Premium Access</h3>
+            <div class="price">$9.99</div>
+            <input type="email" id="email1" placeholder="Votre email" style="width:100%;padding:8px;margin-bottom:10px;border-radius:6px;border:none;">
+            <button onclick="checkout('price_XXXXXXXXX', 'email1')">Acheter</button>
+        </div>
+        <div class="card">
+            <div class="badge">ONE-TIME</div>
+            <h3>Elite Package</h3>
+            <div class="price">$19.99</div>
+            <input type="email" id="email2" placeholder="Votre email" style="width:100%;padding:8px;margin-bottom:10px;border-radius:6px;border:none;">
+            <button onclick="checkout('price_YYYYYYYYY', 'email2')">Acheter</button>
+        </div>
+    </div>
+    <div class="key-section" id="keySection">
+        <h2>🔑 Votre Activation Key</h2>
+        <div class="key-box" id="keyBox">Vérifiez votre email !</div>
+    </div>
+</div>
+
+<script>
+const stripe = Stripe("pk_test_REMPLACE_PAR_TA_CLE_PUBLIQUE");
+
+async function checkout(priceId, emailInputId){
+    const email = document.getElementById(emailInputId).value;
+    if(!email) return alert("Veuillez entrer un email valide");
+
+    const response = await fetch("http://localhost:4242/create-checkout-session", {
+        method:"POST",
+        headers: { "Content-Type":"application/json" },
+        body: JSON.stringify({ priceId, email })
+    });
+    const session = await response.json();
+
+    const result = await stripe.redirectToCheckout({ sessionId: session.id });
+    if(result.error){ alert(result.error.message); }
+    else{ document.getElementById("keySection").style.display="block"; }
+}
+</script>
+</body>
+</html>
